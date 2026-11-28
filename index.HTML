@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LTO Benguet — Plate Check</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231565C0'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='white' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial, sans-serif' font-size='11' font-weight='bold' fill='white' text-anchor='middle'%3ELTO%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            --lto-blue: #1565C0;
+            --lto-deep: #0B3D73;
+            --lto-light: #DCECF8;
+            --lto-lighter: #EAF4FC;
+            --lto-border: #BFDDF3;
+            --lto-gray-blue: #5B7C9B;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0B3D73;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border: 1px solid var(--lto-border);
+            border-top: 5px solid var(--lto-blue);
+            border-radius: 16px;
+            padding: 35px 30px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--lto-deep);
+            font-size: 24px;
+            margin: 0 0 8px;
+        }
+
+        h2 {
+            color: var(--lto-gray-blue);
+            font-size: 15px;
+            font-weight: normal;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            background: var(--lto-light);
+            color: var(--lto-deep);
+            border: 1.5px solid #9CC6E8;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 30px;
+            letter-spacing: 2px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background: #ffffff;
+            border: 2px solid var(--lto-border);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            transition: border-color 0.3s ease-in-out;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--lto-blue);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--lto-blue);
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background: #0D4FA0;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            display: none;
+            line-height: 1.6;
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+
+        #result.fading {
+            opacity: 0;
+        }
+
+        .found {
+            background: #E8F5E9;
+            border: 2px solid #4CAF50;
+            color: #2E7D32;
+        }
+
+        .notfound {
+            background: #FFEBEE;
+            border: 2px solid #EF5350;
+            color: #C62828;
+        }
+
+        .note {
+            background: #FFF8E1;
+            border: 2px solid #FFC107;
+            color: #8D6E00;
+        }
+
+        .notes-box {
+            margin-top: 25px;
+            background: #ffffff;
+            border: 1.5px solid #C9E3F6;
+            box-shadow: 0 2px 8px rgba(21, 101, 192, 0.08);
+            padding: 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #33506E;
+            text-align: left;
+            line-height: 1.7;
+        }
+
+        .notes-box h4 {
+            margin: 0 0 10px;
+            color: var(--lto-deep);
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #C9DEF0;
+        }
+
+        .footer a {
+            color: #9CCDF0;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            .logo {
+                font-size: 24px;
+                padding: 12px 24px;
+                letter-spacing: 1px;
+            }
+            input, button {
+                padding: 12px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">LTO BENGUET</div>
+        <h1>🔍 CHECK YOUR MOTOR VEHICLE PLATE NUMBER</h1>
+        <h2>Replacement Plates — Available</h2>
+
+        <input type="text" id="plateInput" placeholder="Type plate number here...">
+        <button onclick="checkPlate()">🔍 SEARCH</button>
+
+        <div id="result"></div>
+
+        <div class="notes-box">
+            <h4>📝 INFORMATION & REQUIREMENTS:</h4>
+            <div><strong>Kindly present the following:</strong></div>
+            <div>📌 Official Registration / OR</div>
+            <div>📌 Certificate of Registration / CR</div>
+            <div>📌 Authorization letter if third party</div>
+            <br>
+            <div><strong>ℹ️ Note:</strong> If your plate number is not on the list, kindly proceed to the nearest LTO District Office for further verification.</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Service · Safety · Excellence · <a href="https://lto.gov.ph/platechecker" target="_blank" rel="noopener noreferrer">LTO Official Website</a>
+    </div>
+
+    <script>
+        const plateInput = document.getElementById('plateInput');
+        const resultDiv = document.getElementById('result');
+
+        let fadeTimer = null; // pending fade-out of a result/note
+        let noteTimer = null; // pending auto-dismiss of the empty-field warning
+
+        const currentPlate = () => plateInput.value.trim().toUpperCase();
+
+        // Clear the on-screen result as soon as the field is edited.
+        // No search runs here — searching happens only on Enter / SEARCH.
+        function clearResult() {
+            clearTimeout(fadeTimer); fadeTimer = null;
+            clearTimeout(noteTimer); noteTimer = null;
+            resultDiv.classList.remove('fading');
+            resultDiv.style.display = 'none';
+            resultDiv.innerHTML = '';
+        }
+
+        // Fade the temporary warning out, then remove it.
+        function fadeOutResult() {
+            if (resultDiv.style.display !== 'block') return;
+            clearTimeout(noteTimer); noteTimer = null;
+            clearTimeout(fadeTimer);
+            resultDiv.classList.add('fading');
+            fadeTimer = setTimeout(function () {
+                resultDiv.style.display = 'none';
+                resultDiv.classList.remove('fading');
+                resultDiv.innerHTML = '';
+            }, 350);
+        }
+
+        function showResult(classes, html) {
+            clearTimeout(fadeTimer); fadeTimer = null;
+            clearTimeout(noteTimer); noteTimer = null;
+            resultDiv.className = classes + ' fading'; // start transparent
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = html;
+            // Restart the transition cleanly, then fade in
+            void resultDiv.offsetWidth;
+            resultDiv.classList.remove('fading');
+        }
+
+        function performSearch(plate) {
+            const demoPlates = ['ABC1234', 'XYZ5678', 'LTO9999'];
+            if (demoPlates.includes(plate)) {
+                showResult('found', '✅ <strong>Plate Available!</strong><br>Please proceed to LTO Benguet office to claim your replacement plate.');
+            } else {
+                showResult('notfound', '❌ <strong>No Result Found</strong>');
+            }
+        }
+
+        // Search runs only on the SEARCH button click or the Enter key.
+        function checkPlate() {
+            const input = currentPlate();
+
+            if (!input) {
+                showResult('note', '⚠️ Please enter a plate number.');
+                noteTimer = setTimeout(fadeOutResult, 1800);
+                return;
+            }
+            performSearch(input);
+        }
+
+        // Editing the search bar removes the current result; no live search runs.
+        plateInput.addEventListener('input', clearResult);
+
+        // Press Enter to search immediately.
+        plateInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') checkPlate();
+        });
+    </script>
+</body>
+</html>
+<script>
+// ✅ Step 1: Clean and format your plate list properly
+const rawPlateText = `
+AAE221  AAH522  ADB783  AAB514  AAA355  AAA556  AEE517  AAM698  ABE639  AAW920
+ABS141  ABF482  AAB293  AAB894  AAB125  AAA836  AAS877  ACR418  ABU209  ABE570
+ACK571  ABJ852  AAJ793  AAC394  AAB295  AAB566  ABR977  ACS688  ABW429  ACB880
+ACL181  ACD132  AAU563  AAC684  AAB365  AAB956  ABT797  ADB748  ABX509  ACH770
+ACN941  ACF562  ACE483  AAD224  AAH135  AAE746  ABV237  ADH818  ACD939  ACR150
+ACW171  ACM342  ACN403  AAD534  AAJ975  AAR116  ACF607  ADL988  ACG449  ACU850
+ADF321  ACN492  ACN833  AAD544  AAS225  AAR886  ACH627  ADN498  ACG899  ADA900
+ADG741  ACN532  ACS513  AAE514  AAS995  AAS946  ACR387  ADN748  ACN189  ADB770
+ADG801  ACP262  ACT463  AAR984  AAX645  AAS966  ADG307  ADN918  ACU109  ADE820
+ADH831  ACS602  ACZ773  AAU304  ABB305  AAT766  AEB437  ADR618  ACU859  ADE830
+ADU101  ACS692  ACZ993  AAX434  ABC275  AAU346  AEZ567  ADR618  ACZ299  ADE930
+ADW421  ACU352  ADB773  AAZ974  ABD325  AAX156  AHA627  ADS258  ADF619  ADE960
+AEC591  ADF322  ADG243  ABD224  ABE445  AAY446  AHD737  ADS718  ADL779  ADF420
+AEC691  ADM732  ADL123  ABD394  ABE595  ABD136  AHF847  ADW308  ADM789  ADG310
+AES901  ADP622  ADM333  ABD604  ABF315  ABD416  AHF907  ADY168  ADR839  ADH260
+AGC111  ADX702  AEH633  ABD734  ABF445  ABD586  AHH237  ADY358  ADW609  ADK750
+AGC111  ADY322  AES203  ABD814  ABF745  ABD806  AHH697  AEY598  ADX869  ADN990
+AHC261  AEA452  AHA113  ABE184  ABF995  ABE116  AHH907  AHC208  ADY869  ADP900
+AHD181  AEB432  AHA873  ABE254  ABJ435  ABE496  AHJ647  AHF848  AEB439  ADR570
+AHD811  AES992  AHD133  ABE274  ABM355  ABE536  AHL577  AHG698  AEB439  ADS380
+AHL611  AET202  AHD953  ABE604  ABN235  ABE836  AHK187  AHH978  AEG669  ADZ400
+AHL641  AEU272  AHE363  ABE734  ABN305  ABF176  AHL937  AHK188  AEK639  AEC590
+BCG381  AEW572  AHG723  ABE744  ABN545  ABF206  AHY967  AHL698  AEM469  AEC660
+BDX861  AHA632  AHH163  ABF134  ABT905  ABF256  BBU237  AHN418  AET389  AEK800
+BDY151  AHA742  AHK553  ABF804  ABT955  ABF366  BCH197  ALN888  AEW209  AEM930
+CGH171  AHA952  AKT723  ABF884  ABW405  ABF396  BDA957  AVA409  AGW999  AEM950
+CHF111  AHD442  BCA443  ABN834  ABY215  ABF456  BDB547  AVC778  AHA639  AES520
+CHF951  AHD652  BCS573  ABR134  ABZ315  ABF636  BDB767  BAR258  AHB259  AHC280
+CRM131  AHE132  BCS753  ABT624  ACE845  ABF776  BDG237  BBZ988  AHC409  AHD210
+CSL461  AHE132  BCT223  ABU354  ACG345  ABF946  BDN537  BCS218  AHD789  AHE220
+CTH331  AHE382  BCT963  ABV114  ACG375  ABH136  BEM657  BDA238  AHD789  AHF800
+CTP771  AHF932  BCX203  ABV394  ACJ505  ABH386  BEM667  BDP708  AHG519  AHG970
+CTR471  AHG262  BDB523  ABV894  ACJ965  ABH476  CDP317  BDX958  AHK279  AHH400
+CTS481  AHG882  BDK983  ABW414  ACK275  ABJ476  CJU217  CGZ128  AHL739  AHH847
+DFH291  AHH562  BEC563  ABW744  ACK375  ABT766  CKT717  CKX988  AHL739  AHJ880
+DHA151  AHH892  BEN143  ABW904  ACK855  ABT966  CLP967  CRW678  AHL899  AHL230
+DKF321  AHJ342  CHB393  ABY114  ACK975  ABU266  CMC297  CSB978  AHM529  AVA320
+DKM681  AHK192  CKB743  ABY244  ACN125  ABU426  CNU667  CSW458  AHN189  BCB610
+DPB111  ANA212  CKN733  ABZ354  ACN245  ABU486  CPP317  CSZ368  AHN189  BDK790
+DRU301  BCM232  CLL643  ACC404  ACN415  ABW106  CRP467  CSZ778  BCK819  BDU980
+DRZ441  BDA792  CHS493  ACC954  ACN525  ABY826  CRP927  CTG388  BCS599  CDM710
+DSB191  BDD622  CLW493  ACF154  ACN595  ABY986  CSK617  CTM338  BDD679  CJR470
+DSH251  BDF352  CMU623  ACF304  ACN665  ABY996  CSN617  CTR728  BDZ249  CKX260
+DTE551  BDY152  CNW273  ACG634  ACN925  ABZ156  CSP787  CTR848  BEA699  CLL630
+DTY351  BEU692  CPW853  ACJ534  ACP275  ABZ286  CTW217  CTV768  BEB999  CPJ410
+EBR251  CBK742  CPW853  ACK194  ACT735  ACD186  CTW717  CTW998  BET359  CPM870
+GKP841  CDX742  CRD343  ACK524  ACU615  ACH746  CTY727  DEW188  CCG969  CSA690
+LMB111  CFZ312  CRM773  ACK534  ACU645  ACK106  DBF947  DFX118  CLE909  CSF800
+MNN111  CJL642  CRS503  ACK554  ACU685  ACK546  DGE187  DHH918  CMY409  CTB230
+NGT831  CKJ752  CSE463  ACK584  ACU695  ACK936  DGW897  DJS918  CNF919  CTG310
+NPE381  CLB272  CSH493  ACL504  ACU705  ACK946  DHW317  DLH518  CNK819  CTN550
+NQL811  CNT182  CSK643  ACL914  ACU715  ACK996  DJH177  DNR718  CNX839  CTN840
+NQS991  CNW152  CTM743  ACN714  ACU755  ACL526  DJJ777  DNZ188  CPC359  CTP330
+PFK801  CPU132  CTM903  ACN874  ACU785  ACL836  DLJ237  DNZ888  CPC359  CTU340
+PGL631  CRC392  CTU893  ACN964  ACU795  ACN116  DRX827  DRQ888  CPM349  CTY200
+PIO721  CRN362  DFB433  ACP144  ACU915  ACN126  DSE697  ECC888  CSS999  CTZ610
+PJP391  CSE942  DMV203  ACP294  ACV985  ACN276  FGN427  EPE808  CSW569  CTZ610
+PKB841  CSK612  DNF993  ACP404  ACW205  ACN436  GFP987  FDY898  CTN889  DKH510
+PLC671  CSU912  DTT693  ACP494  ACZ825  ACN486  GRG777  GHP538  DCG139  DMN230
+PMF951  CTE912  DTW193  ACP614  ADA115  ACN526  KBZ217  GLA888  DFW139  DPK990
+PMM461  CTG502  GTG163  ACP664  ADB155  ACN626  KCB197  GNR888  DHG879  DTW430
+PMY481  CTL452  JBM823  ACR124  ADB165  ACN776  LBY747  GTG698  DNR959  GHC550
+PPR331  CTM562  KVE223  ACS594  ADB655  ACN876  MEE697  HLX888  DTJ799  NFQ530
+PRE251  CTW492  MHA333  ACS704  ADB665  ACN896  MER777  KCE878  EBN879  NGI180
+PRK111  CTW612  NAO823  ACT594  ADB675  ACP136  NCS187  KDL168  GCV269  NIB840
+PSJ101  DAL582  NBE539  ACT734  ADB885  ACP186  NDI167  KNL168  GGA539  NIC630
+PSJ101  DDP462  NDZ723  ACT744  ADB965  ACP206  NDI837  MND888  NBE539  NKQ430
+PSJ251  DGR152  NGO153  ACU304  ADD435  ACP216  NMI847  NIP928  NCI299  NLQ560
+PSS671  DMA792  NIK753  ACU384  ADD675  ACP266  NMN877  NQY828  NGS579  NOM260
+PSU171  DMB912  NKG763  ACU544  ADD685  ACP286  NYN627  NRE748  NNI419  NTY890
+PTM701  DRW423  NSI723  ACU614  ADD695  ACP466  PBO777  NXQ968  NQS819  NYT780
+PYQ621  DTL562  NYY553  ACU644  ADE135  ACP493  PEM137  NYK108  NSI409  NZQ690
+RAD311  FFK992  PDM923  ACU664  ADE355  ACS556  PIV727  NYL128  NTS459  PBJ140
+RAL191  HNY222  PJA163  ACU684  ADE665  ACU126  PKJ627  NZQ488  NWR239  PBO610
+RAL671  KBU792  PKI423  ACU774  ADE705  ACU136  PNC887  PCB518  NYR729  PDQ820
+RAS261  MBY912  PKY283  ACU944  ADE875  ACU196  PNH517  PDK848  PCI549  PHG840
+RAS791  MOD222  PLL473  ACU974  ADF125  ACU556  PPK497  PGK648  PED709  PHZ490
+RAU161  NIB112  PLP773  ACV104  ADF395  ACU576  PRA167  PHM148  PIZ469  PKK450
+RAV281  NIL952  PLR213  ACV904  ADF415  ACU696  PRE797  PKR838  PJP689  PKL390
+RBF211  NLM562  PMG933  ACW274  ADF445  ACU706  PRM417  PLD328  PNB669  PKP430
+RBL561  NQH182  PPF733  ACW594  ADF525  ACU746  PRP347  PLH558  POS709  PKZ360
+RBV661  NQY692  PQN233  ACW704  ADF635  ACU756  PSO457  PMM148  POT869  PLK390
+RBX171  NTL282  PRB173  ACX174  ADF645  ACU786  PSV367  PRE868  PQD289  PLW320
+RCB821  PCF242  PRL453  ACY274  ADF685  ACU836  PTI447  PRL808  PQH609  PMA850
+RCB971  PEM472  PSC313  ACZ124  ADF695  ACU846  PTU127  PRU598  PSD369  POK440
+RCF121  PGA632  PSE263  ADB624  ADF785  ACU966  RAF967  PSE758  PTB769  PPZ380
+RCF151  PJH492  PSV823  ADC254  ADF805  ACV116  RAJ697  PSK618  PVI269  PRE450
+RCG171  PKF302  PTJ773  ADC284  ADF815  ACV716  RAN677  PSV888  PXL999  PRG700
+RCG351  PLU352  PWD483  ADC584  ADF865  ACV966  RAS157  PTQ588  PZI239  PRY130
+RCH561  PMF952  PML203  ADC654  ADF875  ACW986  RAS817  PTS288  RAD339  PTE350
+RCJ231  PMK802  PWS903  ADD114  ADF985  ACX506  RAT597  RAD288  RAD609  PTF440
+RCN301  POZ422  PWZ803  ADD184  ADG145  ACX746  RAW277  RAJ128  RAD809  PTR160
+RCP981  PPB282  RAH173  ADE114  ADG205  ACX946  RAX337  RAJ688  RAF449  PTT290
+RCV971  PPD282  RAT873  ADE254  ADG245  ACZ586  RAX797  RAM328  RAG189  PVB440
+RCW511  PRT702  RAZ853  ADE555  ADG305  ACZ906  RAX997  RAS458  RAJ179  PWC250
+RCW991  PSD322  RBA983  ADE664  ADG325  ACZ916  RAY577  RAY668  RAJ809  RAB840
+RCY481  PSM682  RBF783  ADE694  ADG345  ACZ916  RBM347  RBH928  RAR179  RAC280
+RDJ201  PTJ392  RBL293  ADE804  ADG355  ADA236  RBM627  RBJ478  RAS239  RAD190
+RDK711  PTP342  RBL813  ADE994  ADG365  ADA676  RBW227  RBK318  RAS239  RAD910
+RDP261  PTT202  RBN813  ADF294  ADG435  ADA746  RBW747  RBK818  RAV509  RAF850
+RDR801  PVL472  RBN853  ADF484  ADG445  ADB616  RCA407  RBK928  RAX419  RAJ470
+RDY131  PVS292  RBZ135  ADF554  ADG505  ADB806  RCA917  RBM958  RAX639  RAN320
+REE721  PYF482  RBZ153  ADF774  ADG545  ADC496  RCE637  RBP528  RAY259  RAU340
+REM341  PSE602  RCC233  ADF824  ADG685  ADC996  RCP607  RBT928  RAY419  RAU440
+RFF731  PZO912  RCL363  ADF934  ADG705  ADD476  RCY207  RBX998  RBB689  RAV780
+RFU831  RAA272  RCY143  ADG174  ADG855  ADE236  RCZ267  RBY618  RBC209  RAZ440
+RFX511  RAD982  RDB963  ADG204  ADG885  ADE706  RDB307  RBY878  RBH699  RBA840
+RGD181  RAE662  RDF573  ADG254  ADG895  ADE726  RDC467  RCH168  RBL169  RBA840
+RGR721  RAF972  RDF613  ADG364  ADH195  ADE866  RDD517  RCK758  RBN199  RBE550
+RGT881  RAK692  RDK863  ADG374  ADH525  ADE986  RDD637  RCK768  RBN239  RBE550
+RGV781  RAL162  RDW463  ADG394  ADH555  ADE966  RDH607  RCL248  RBV289  RBH510
+RJD791  RAP202  REB573  ADG404  ADH615  ADF106  RDX217  RCN328  RBX339  RBK990
+RLL121  RAP542  REH343  ADG414  ADH875  ADF116  RDY777  RCS688  RBX629  RBR110
+RMA791  RAP762  REH613  ADG454  ADH935  ADF126  REG477  RCS688  RCD329  RBR110
+RTC111  RAU552  RFF553  ADG604  ADK255  ADF166  REH297  RCT618  RCE959  RBR850
+TES831  RAU862  RFY553  ADG674  ADK705  ADF296  RFT577  RCT618  RCH919  RBR850
+TGN151  RAU942  RJB693  ADG684  ADM255  ADF346  RFS977  RCU308  RCP229  RBT420
+THK741  RAV442  RKC583  ADG784  ADM545  ADF386  RGC457  RCW528  RCS669  RBU990
+THL461  RAV912  RME563  ADG864  ADM835  ADF396  RGC457  RCZ428  RCT199  RBU990
+THY731  RAW602  RNA563  ADG874  ADN275  ADF406  RGM567  RCZ428  RCT199  RBU990
+TLD791  RAX712  RSA333  ADG894  ADN455  ADF446  RHT237  RDA188  RCY139  RBW960
+TLH501  RAY972  TAM893  ADH374  ADP105  ADF486  RHT327  RDC318  RDB319  RBW960
+TLH781  RAZ212  TCF993  ADH464  ADP245  ADF516  RHV377  RDH628  RDT659  RCA660
+TMA131  RBA442  TDA393  ADH524  ADP655  ADF966  RKV837  RDH628  RDT659  RCA660
+TNW451  RBC632  TDR243  ADH534  ADR265  ADG106  RRD777  RDK468  RED239  RCC450
+TOK291  RBF272  TRQ133  ADH774  ADS775  ADG206  RXY347  RDS318  REE689  RCC450
+TPP801  RBT342  TEB793  ADH884  ADT165  ADG226  TAF357  RDT208  REF509  RCD510
+TRC681  RBT932  TFR743  ADK274  ADT745  ADG246  TAG947  REC648  REM839  RCD510
+TRS231  RBV532  TFV773  ADK404  ADU435  ADG266  TAS257  REF498  REM839  RCD660
+TRV401  RBW302  TGA673  ADK624  ADW855  ADG346  TAT267  RFA968  REN199  RCD660
+TSA391  RBX662  TGK493  ADK724  ADX535  ADG406  TBH807  RFE138  RFD239  RCH290
+TSR131  RBZ582  THR703  ADL694  ADX765  ADG476  TBY127  RFK618  RFN479  RCH290
+TSR391  RCB192  THY623  ADL944  ADX975  ADG486  TCR347  RFY878  RFN479  RCJ640
+TTQ331  RCB752  TJA423  ADM884  ADY695  ADG536  TDB657  RGC208  RFN839  RCJ640
+TTR551  RCG842  TJJ263  ADN254  ADY775  ADG566  TDS487  RHC678  RFU989  RCP450
+TTS331  RCH272  TJT263  ADP374  ADY995  ADG636  TDU517  RHD258  RFV989  RCP450
+TVQ581  RCL462  TJV843  ADP904  AEA495  ADG656  TGA307  RKE558  RFZ839  RCP850
+UAJ301  RCN952  TKM113  ADP924  AEB535  ADG786  THB817  RKW408  RGG289  RCS570
+UBP921  RCP582  TKR233  ADR314  AEC305  ADG806  THJ307  TBD388  RHK309  RDK220
+UBX701  RCR742  TKS703  ADS394  AEC455  ADG926  TJU667  TBK348  RKC649  RDR800
+UCM121  RCV912  TLD433  ADS704  AED185  ADG996  TJZ607  TBN768  RMF269  RDT800
+UDA891  RDA572  TLE263  ADS784  AED925  ADH196  TKA817  TCT808  RMW429  RDW700
+UDX251  RDB472  TLL233  ADS824  AEE485  ADH226  TKL717  TFB648  RMW429  RDZ750
+UED991  RDF692  TLV313  ADT144  AEE645  ADH396  TKM907  TFP258  RNB319  REA630
+UEN491  RDH332  TLX673  ADT364  AEF455  ADH476  TKZ667  TGM788  ROT659  REC160
+UEW871  RDK712  TMF553  ADT524  AEF475  ADH486  TLP117  THE268  TBB859  REC990
+UFN691  RDP262  TMX883  ADU974  AEJ855  ADH506  TLP117  THN158  TBQ289  RES670
+UGH391  RDP642  TND283  ADV214  AEL255  ADH596  TLP427  THW828  TBQ289  RFB670
+UJB381  RDP672  TNG643  ADV404  AEN495  ADH826  TMK217  THW828  TBQ289  RFL420
+UJC931  RDP722  TOM873  ADX414  AES335  ADK436  TMW477  TJN648  TBT989  RFL420
+UJF991  RDR802  TPC303  ADY694  AET325
+`;
+
+// Convert to clean array
+const plateList = rawPlateText
+  .trim()
+  .split(/\s+/)
+  .map(p => p.toUpperCase())
+  .filter(p => p.length > 0);
+
+// Special status plates
+const NO_PLATE = ['TLV536'];
+const NOT_DELIVERED = ['RHY495', 'RMH966'];
+
+function checkPlate() {
+  const input = document.getElementById('plateInput').value.trim().toUpperCase();
+  const resultDiv = document.getElementById('result');
+  
+  if (!input) {
+    resultDiv.style.display = 'block';
+    resultDiv.className = 'note';
+    resultDiv.innerHTML = '⚠️ Please enter a plate number.';
+    return;
+  }
+
+  resultDiv.style.display = 'block';
+  
+  if (NO_PLATE.includes(input)) {
+    resultDiv.className = 'notfound';
+    resultDiv.innerHTML = `❌ <strong>${input}</strong><br>This plate has NO PLATE available.`;
+  } else if (NOT_DELIVERED.includes(input)) {
+    resultDiv.className = 'note';
+    resultDiv.innerHTML = `⚠️ <strong>${input}</strong><br>Listed but NOT DELIVERED yet.`;
+  } else if (plateList.includes(input)) {
+    resultDiv.className = 'found';
+    resultDiv.innerHTML = `✅ <strong>${input}</strong> FOUND!<br>🟡  Ready for pickup!`;
+  } else {
+    resultDiv.className = 'notfound';
+    resultDiv.innerHTML = `❌ <strong>${input}</strong> NOT FOUND.<br>Double-check the plate number.`;
+  }
+}
+
+// Allow Enter key to search
+document.getElementById('plateInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') checkPlate();
+});
+</script>
